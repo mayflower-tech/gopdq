@@ -8,8 +8,8 @@ import (
 	"os"
 	"time"
 
-	pdq "github.com/haileyok/gopdq"
-	"github.com/haileyok/gopdq/helpers"
+	pdq "github.com/mayflower-tech/gopdq"
+	"github.com/mayflower-tech/gopdq/helpers"
 	"github.com/urfave/cli/v3"
 )
 

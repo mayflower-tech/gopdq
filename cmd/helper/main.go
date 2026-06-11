@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/haileyok/gopdq/helpers"
+	"github.com/mayflower-tech/gopdq/helpers"
 	"github.com/urfave/cli/v3"
 )
 

@@ -8,7 +8,7 @@ PDQ is a perceptual hashing algorithm designed to identify visually similar imag
 ## Installation
 
 ```bash
-go get github.com/haileyok/gopdq
+go get github.com/mayflower-tech/gopdq
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/haileyok/gopdq"
+    "github.com/mayflower-tech/gopdq"
 )
 
 func main() {
@@ -53,8 +53,8 @@ import (
     "image"
     _ "image/jpeg"
 
-    "github.com/haileyok/gopdq"
-    "github.com/haileyok/gopdq/helpers"
+    "github.com/mayflower-tech/gopdq"
+    "github.com/mayflower-tech/gopdq/helpers"
 )
 
 func main() {
