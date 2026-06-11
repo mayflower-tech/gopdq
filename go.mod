@@ -1,4 +1,4 @@
-module github.com/haileyok/gopdq
+module github.com/mayflower-tech/gopdq
 
 go 1.25.5
 

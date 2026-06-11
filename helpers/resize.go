@@ -6,7 +6,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 
-	pdq "github.com/haileyok/gopdq"
+	pdq "github.com/mayflower-tech/gopdq"
 	"github.com/nfnt/resize"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
