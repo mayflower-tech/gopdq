@@ -66,8 +66,8 @@ func main() {
 			},
 			&cli.StringFlag{
 				Name:  "metrics-addr",
-				Value: ":6009",
-				Usage: "Address for pprof server",
+				Value: "127.0.0.1:6009",
+				Usage: "Address for pprof server (bind to loopback by default; pprof must not be exposed publicly)",
 			},
 		},
 		Action: runBenchmark,

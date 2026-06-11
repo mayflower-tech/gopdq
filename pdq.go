@@ -14,6 +14,7 @@ import (
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
+	"io"
 	"math"
 	"os"
 	"time"
@@ -46,7 +47,33 @@ const (
 
 var (
 	ErrInvalidFile = errors.New("invalid input file name")
+	// ErrImageTooLarge is returned when an input image exceeds MaxImagePixels.
+	ErrImageTooLarge = errors.New("image exceeds maximum allowed pixel count")
 )
+
+// MaxImagePixels bounds the total number of pixels (width * height) that will
+// be hashed. It is a backstop against memory-exhaustion / decode-bomb DoS when
+// hashing untrusted input: HashFromImage allocates two float32 buffers of
+// width*height each (8 bytes/pixel total) on top of the decoded bitmap, all of
+// which scale with the source dimensions. PDQ input should be resized to
+// 512x512 or smaller before hashing (see helpers.ResizeIfNeeded), so the
+// default of 100 megapixels is a generous safety ceiling, not a normal
+// operating point. Set to 0 to disable the check.
+var MaxImagePixels = 100_000_000
+
+// checkImageSize validates image dimensions before any width*height-sized
+// allocation happens. It uses int64 math so the product cannot overflow int on
+// 32-bit platforms (where a crafted image could otherwise wrap to a small
+// positive size and bypass the limit).
+func checkImageSize(width, height int) error {
+	if width <= 0 || height <= 0 {
+		return fmt.Errorf("%w: invalid dimensions %dx%d", ErrImageTooLarge, width, height)
+	}
+	if MaxImagePixels > 0 && int64(width)*int64(height) > int64(MaxImagePixels) {
+		return fmt.Errorf("%w: %dx%d exceeds %d pixels", ErrImageTooLarge, width, height, MaxImagePixels)
+	}
+	return nil
+}
 
 // SEE: https://github.com/facebook/ThreatExchange/blob/main/pdq/cpp/hashing/pdqhashing.cpp#L42
 var dctMatrix64 []float32
@@ -76,6 +103,10 @@ func init() {
 func HashFromImage(img image.Image) (*HashResult, error) {
 	bounds := img.Bounds()
 	size := bounds.Size()
+
+	if err := checkImageSize(size.X, size.Y); err != nil {
+		return nil, err
+	}
 
 	imageHeightTimesWidth := size.Y * size.X
 
@@ -109,6 +140,22 @@ func HashFromFile(filename string) (*HashResult, error) {
 		return nil, fmt.Errorf("failed to open file for hashing: %w", err)
 	}
 	defer file.Close()
+
+	// Bound memory before fully decoding: read only the header to learn the
+	// dimensions and reject oversized images up front. Without this, a
+	// decode-bomb input (huge declared dimensions) would make image.Decode
+	// allocate a multi-gigabyte bitmap before HashFromImage ever runs.
+	cfg, _, err := image.DecodeConfig(file)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode image header: %w", err)
+	}
+	if err := checkImageSize(cfg.Width, cfg.Height); err != nil {
+		return nil, err
+	}
+
+	if _, err := file.Seek(0, io.SeekStart); err != nil {
+		return nil, fmt.Errorf("failed to rewind file after reading header: %w", err)
+	}
 
 	img, _, err := image.Decode(file)
 	if err != nil {
